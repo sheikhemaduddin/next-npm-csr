@@ -1,17 +1,33 @@
-# next-custom-npm · CSR SPA
+# next-npm-csr
 
-Next.js app configured as a client-side single-page application with no server-side rendering.
+Next.js client-side SPA with a custom `server.js` entry — no SSR, static export, Cloudways-ready.
 
-- **Rendering:** Client-only (`dynamic` import with `ssr: false`, `output: 'export'`)
-- **Production:** `server.js` serves the static `out/` directory
-- **Dev:** `server.js` runs Next in development mode
-- **Health check:** `GET /healthz`
+**Repository:** https://github.com/sheikhemaduddin/next-npm-csr
+
+## Stack
+
+| | |
+|---|---|
+| Rendering | Client-only (`ssr: false`, `output: 'export'`) |
+| Dev | `server.js` runs Next in development mode |
+| Production | `server.js` serves the static `out/` bundle |
+| Health check | `GET /healthz` (handled outside Next) |
+
+## Local development
 
 ```bash
 npm install
-npm run dev      # development
-npm run build    # static export to out/
-npm start        # serve out/ in production
+npm run dev       # http://localhost:3000
+npm run build     # exports static site to out/
+npm start         # production — serves out/
 ```
-# next-npm-csr
-# next-npm-csr
+
+## Cloudways
+
+See [CLOUDWAYS.md](./CLOUDWAYS.md) for the full deploy configuration.
+
+Before pushing, regenerate the lockfile if dependencies changed:
+
+```bash
+./generate-lockfile.sh
+```

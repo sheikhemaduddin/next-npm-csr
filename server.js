@@ -1,7 +1,6 @@
 // Custom Next.js server (entry file: server.js).
 // Dev: runs Next in development mode. Production: serves the static CSR export from out/.
 const { createServer } = require('http');
-const { parse } = require('url');
 const fs = require('fs');
 const path = require('path');
 
@@ -21,20 +20,33 @@ const mimeTypes = {
   '.woff2': 'font/woff2',
 };
 
+function parseRequestUrl(reqUrl) {
+  const url = new URL(reqUrl, 'http://localhost');
+  const query = Object.fromEntries(url.searchParams);
+
+  return {
+    pathname: url.pathname,
+    query,
+    search: url.search,
+    href: url.href,
+    path: `${url.pathname}${url.search}`,
+  };
+}
+
 function sendHealthz(res) {
   res.setHeader('Content-Type', 'application/json');
   res.end(JSON.stringify({ ok: true, mode: 'next-custom-csr', runtime: `node ${process.version}` }));
 }
 
 function serveStaticExport(req, res) {
-  const parsedUrl = parse(req.url, true);
+  const { pathname } = parseRequestUrl(req.url);
 
-  if (parsedUrl.pathname === '/healthz') {
+  if (pathname === '/healthz') {
     sendHealthz(res);
     return;
   }
 
-  const requestPath = parsedUrl.pathname === '/' ? '/index.html' : parsedUrl.pathname;
+  const requestPath = pathname === '/' ? '/index.html' : pathname;
   let filePath = path.join(outDir, requestPath);
 
   if (!path.extname(filePath)) {
@@ -74,7 +86,7 @@ function startDevServer() {
 
   app.prepare().then(() => {
     createServer((req, res) => {
-      const parsedUrl = parse(req.url, true);
+      const parsedUrl = parseRequestUrl(req.url);
 
       if (parsedUrl.pathname === '/healthz') {
         sendHealthz(res);
